@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MemoryTrail v12 Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell theme-warm" id="appShell">
+    <aside class="phone-rail desktop-only">
+      <div class="rail-card">
+        <h2>MemoryTrail v12</h2>
+        <p>Oppdatert prototype med ekte kart og enkel geofence-demo.</p>
+        <ul>
+          <li>Velg tema-look uten kjønnstekst</li>
+          <li>Startskjerm i samme stil som referansen</li>
+          <li>Ekte kart med pins</li>
+          <li>Geo fence / avstand til valgt punkt</li>
+          <li>Superenkel editor: pin → hva skal skje → lagre</li>
+        </ul>
+        <img src="assets/reference_ui.png" alt="Referansebilde for menylook" class="reference-preview" />
+      </div>
+    </aside>
+
+    <main class="phone-frame">
+      <div class="screen active" id="screen-onboarding">
+        <div class="top-space"></div>
+        <div class="brand-block center">
+          <h1>MemoryTrail</h1>
+          <p>Der turen blir et minne</p>
+        </div>
+
+        <section class="hero-card hero-small image-hero">
+          <img src="assets/reference_ui.png" alt="MemoryTrail referanse" class="reference-hero" />
+        </section>
+
+        <section class="chooser-card">
+          <h2>Velg uttrykk</h2>
+          <p>Samme app. Bare ulik stemning.</p>
+          <div class="theme-grid no-label-grid">
+            <button class="theme-choice selected" data-theme="warm" aria-label="Varm og tydelig stil">
+              <span class="theme-preview preview-warm"></span>
+              <small>Varm og tydelig</small>
+            </button>
+            <button class="theme-choice" data-theme="soft" aria-label="Myk og rolig stil">
+              <span class="theme-preview preview-soft"></span>
+              <small>Myk og rolig</small>
+            </button>
+            <button class="theme-choice" data-theme="calm" aria-label="Ren og balansert stil">
+              <span class="theme-preview preview-calm"></span>
+              <small>Ren og balansert</small>
+            </button>
+          </div>
+          <button class="primary-btn full" data-go="home">Start appen</button>
+        </section>
+      </div>
+
+      <div class="screen" id="screen-home">
+        <div class="top-space"></div>
+        <div class="brand-block center">
+          <h1>MemoryTrail</h1>
+          <p>Der turen blir et minne</p>
+        </div>
+
+        <section class="hero-card image-hero">
+          <img src="assets/reference_ui.png" alt="MemoryTrail menylook" class="reference-hero" />
+        </section>
+
+        <div class="button-stack">
+          <button class="primary-btn" data-go="editor">Lag minne</button>
+          <button class="secondary-btn" data-go="generator">Generer minner</button>
+        </div>
+
+        <section class="countdown-wrap">
+          <h3>Neste store minne 🎉</h3>
+          <div class="countdown-card">
+            <span class="cake">🎂</span>
+            <div>
+              <strong>Bursdag Madeleine</strong>
+              <span id="countdownText">12 dager igjen</span>
+            </div>
+          </div>
+        </section>
+
+        <nav class="bottom-nav">
+          <button class="nav-btn active">Hjem</button>
+          <button class="nav-btn" data-go="editor">Lag tur</button>
+          <button class="nav-btn" data-go="library">Mine minner</button>
+        </nav>
+      </div>
+
+      <div class="screen" id="screen-editor">
+        <header class="sub-header">
+          <button class="back-btn" data-go="home">←</button>
+          <div>
+            <h2>Lag ny tur</h2>
+            <p>Pin → hva skal skje → lagre</p>
+          </div>
+        </header>
+
+        <section class="editor-progress">
+          <div class="progress-step active">1. Pin</div>
+          <div class="progress-step">2. Hva skal skje</div>
+          <div class="progress-step">3. Lagre</div>
+        </section>
+
+        <section class="map-card">
+          <div class="map-head compact-head">
+            <div>
+              <strong>Kart</strong>
+              <p>Trykk i kartet for å legge pin. Du kan også bruke din posisjon.</p>
+            </div>
+            <div class="head-actions">
+              <button class="tiny-btn" id="locateBtn">Min posisjon</button>
+              <button class="tiny-btn" id="clearPinsBtn">Nullstill</button>
+            </div>
+          </div>
+          <div id="leafletMap" class="leaflet-map"></div>
+          <div class="geo-card" id="geoStatus">Geo fence: velg et punkt for å se avstand.</div>
+        </section>
+
+        <section class="editor-card simple-editor">
+          <h3 id="currentStepTitle">Ingen punkt enda</h3>
+          <p id="currentStepText">Trykk på kartet for å lage første pin.</p>
+
+          <div class="editor-options disabled" id="pointOptions">
+            <label>
+              <span>Hva skal skje her?</span>
+              <select id="actionType">
+                <option value="text">Legg til tekst</option>
+                <option value="video">Lag video</option>
+                <option value="photo">Ta bildebevis</option>
+              </select>
+            </label>
+            <label>
+              <span>Tekst / hint</span>
+              <textarea id="actionText" rows="3" placeholder="F.eks. Gå til lekeplassen ved vannet"></textarea>
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="requirePhoto" checked />
+              <span>Ta et bilde som viser at du har vært der</span>
+            </label>
+            <button class="primary-btn full" id="savePointBtn">Lagre punkt</button>
+          </div>
+        </section>
+
+        <section class="points-list-card">
+          <div class="list-head">
+            <h3>Turen din</h3>
+            <span id="pointsCount">0 punkt</span>
+          </div>
+          <div id="pointsList" class="points-list empty-state">
+            Ingen punkt lagret ennå.
+          </div>
+          <button class="secondary-btn full" id="finishTrailBtn">Ferdig med turen</button>
+        </section>
+      </div>
+
+      <div class="screen" id="screen-generator">
+        <header class="sub-header">
+          <button class="back-btn" data-go="home">←</button>
+          <div>
+            <h2>Generer minner</h2>
+            <p>AI-idé til tur</p>
+          </div>
+        </header>
+        <section class="editor-card generator-card">
+          <label>
+            <span>Hva vil du lage?</span>
+            <textarea id="generatorPrompt" rows="4" placeholder="F.eks. Lag en bursdagstur for datteren min med lekeplass, is og utsiktspunkt"></textarea>
+          </label>
+          <button class="primary-btn full" id="generateBtn">Generer forslag</button>
+        </section>
+        <section class="points-list-card">
+          <h3>Forslag</h3>
+          <div id="generatorResult" class="generator-result">Her kommer et forslag til tur med stopp, hints og avslutning.</div>
+        </section>
+      </div>
+
+      <div class="screen" id="screen-library">
+        <header class="sub-header">
+          <button class="back-btn" data-go="home">←</button>
+          <div>
+            <h2>Mine minner</h2>
+            <p>Lagrede turer</p>
+          </div>
+        </header>
+        <section class="points-list-card">
+          <article class="memory-item">
+            <strong>Bursdagstur</strong>
+            <p>Lekeplass, vann og siste overraskelse ved benken.</p>
+          </article>
+          <article class="memory-item">
+            <strong>Kjærestetur</strong>
+            <p>Kveldstur med benk, utsikt og liten video-hilsen.</p>
+          </article>
+        </section>
+      </div>
+
+      <div class="toast" id="toast"></div>
+    </main>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="script.js"></script>
+</body>
+</html>
